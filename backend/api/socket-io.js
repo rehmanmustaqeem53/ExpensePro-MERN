@@ -1,3 +1,4 @@
+
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 
@@ -12,35 +13,24 @@ const allowedOrigin =
 // Create the Vercel HTTP server
 const server = createServer(async (req, res) => {
   try {
-    // Read the incoming URL
     const requestUrl = new URL(
       req.url || "/",
       `http://${req.headers.host || "localhost"}`
     );
 
-    // Recover the original API route from vercel.json
-    const originalRoute = requestUrl.searchParams.get("route");
+    // Restore the original API path after Vercel rewriting
+    const originalPath = requestUrl.pathname.replace(
+      /^\/api\/socket-io(?=\/|$)/,
+      ""
+    );
 
-    if (originalRoute) {
-      const queryParams = new URLSearchParams(requestUrl.searchParams);
+    // Express routes are mounted under /api
+    req.url = `/api${originalPath || ""}${requestUrl.search}`;
 
-      // Remove our internal routing parameter
-      queryParams.delete("route");
-
-      const remainingQuery = queryParams.toString();
-
-      // Restore the original Express URL
-      req.url = `${originalRoute}${
-        remainingQuery ? `?${remainingQuery}` : ""
-      }`;
-    } else {
-      req.url = "/";
-    }
-
-    // Connect to MongoDB before handling the request
+    // Connect to MongoDB
     await connectDB();
 
-    // Pass the request to Express
+    // Handle the request with Express
     app(req, res);
   } catch (error) {
     console.error("Vercel API error:", error.message);
@@ -62,7 +52,7 @@ const server = createServer(async (req, res) => {
 
 // Initialize Socket.IO
 const io = new Server(server, {
-  path: "/api/socket-io/socket.io",
+    path: "/socket.io/",
   cors: {
     origin: allowedOrigin,
     credentials: true,
