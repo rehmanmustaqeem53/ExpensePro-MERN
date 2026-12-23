@@ -1,4 +1,3 @@
-
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 
@@ -10,41 +9,60 @@ import { setSocketIO } from "../config/socket.js";
 const allowedOrigin =
   process.env.CLIENT_URL || "http://localhost:5173";
 
-// Create HTTP server
+// Create the Vercel HTTP server
 const server = createServer(async (req, res) => {
   try {
-    // Connect to MongoDB before processing API requests
-    await connectDB();
+    // Read the incoming URL
+    const requestUrl = new URL(
+      req.url || "/",
+      `http://${req.headers.host || "localhost"}`
+    );
 
-    // Remove the Vercel function prefix.
-    // Example: /api/server/api/auth/login
-    // Becomes: /api/auth/login
-    const functionPrefix = "/api/server";
+    // Recover the original API route from vercel.json
+    const originalRoute = requestUrl.searchParams.get("route");
 
-    if (req.url.startsWith(functionPrefix)) {
-      req.url = req.url.slice(functionPrefix.length) || "/";
+    if (originalRoute) {
+      const queryParams = new URLSearchParams(requestUrl.searchParams);
+
+      // Remove our internal routing parameter
+      queryParams.delete("route");
+
+      const remainingQuery = queryParams.toString();
+
+      // Restore the original Express URL
+      req.url = `${originalRoute}${
+        remainingQuery ? `?${remainingQuery}` : ""
+      }`;
+    } else {
+      req.url = "/";
     }
 
+    // Connect to MongoDB before handling the request
+    await connectDB();
+
+    // Pass the request to Express
     app(req, res);
   } catch (error) {
     console.error("Vercel API error:", error.message);
 
-    res.writeHead(503, {
-      "Content-Type": "application/json",
-    });
+    if (!res.headersSent) {
+      res.writeHead(503, {
+        "Content-Type": "application/json",
+      });
 
-    res.end(
-      JSON.stringify({
-        success: false,
-        message: "Server temporarily unavailable.",
-      })
-    );
+      res.end(
+        JSON.stringify({
+          success: false,
+          message: "Server temporarily unavailable.",
+        })
+      );
+    }
   }
 });
 
 // Initialize Socket.IO
 const io = new Server(server, {
-  path: "/api/server/socket.io",
+  path: "/api/server",
   cors: {
     origin: allowedOrigin,
     credentials: true,
@@ -53,7 +71,6 @@ const io = new Server(server, {
   transports: ["websocket"],
 });
 
-// Make Socket.IO available to notification services
 setSocketIO(io);
 
 // Authenticate Socket.IO connections
@@ -82,5 +99,4 @@ io.on("connection", (socket) => {
   });
 });
 
-// Export HTTP server for Vercel
 export default server;
