@@ -6,7 +6,7 @@ const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || "http://localhost:4000";
 
 // Vercel Socket.IO function endpoint
-const SOCKET_PATH = "/api/socket.io";
+const SOCKET_PATH = "/api/socket.io/";
 
 let socket = null;
 

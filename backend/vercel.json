@@ -1,4 +1,3 @@
-
 {
   "functions": {
     "api/server.js": {
@@ -7,8 +6,8 @@
   },
   "rewrites": [
     {
-      "source": "/api/socket.io",
-      "destination": "/api/server?socket=1"
+      "source": "/api/socket.io/",
+      "destination": "/api/server/?socket=1"
     },
     {
       "source": "/api/:path*",
