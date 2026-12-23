@@ -5,10 +5,11 @@ import { io } from "socket.io-client";
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || "http://localhost:4000";
 
-// Keep one socket connection throughout the application
+// Vercel Socket.IO function endpoint
+const SOCKET_PATH = "/api/socket.io";
+
 let socket = null;
 
-// Connect to Socket.IO server
 export const connectSocket = () => {
   if (socket?.connected) {
     return socket;
@@ -16,8 +17,26 @@ export const connectSocket = () => {
 
   if (!socket) {
     socket = io(SOCKET_URL, {
+      path: SOCKET_PATH,
+      transports: ["websocket"],
       withCredentials: true,
       autoConnect: false,
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+    });
+
+    socket.on("connect", () => {
+      console.log("Socket.IO connected:", socket.id);
+    });
+
+    socket.on("connect_error", (error) => {
+      console.error("Socket.IO connection error:", error.message);
+    });
+
+    socket.on("disconnect", (reason) => {
+      console.log("Socket.IO disconnected:", reason);
     });
   }
 
@@ -26,7 +45,6 @@ export const connectSocket = () => {
   return socket;
 };
 
-// Disconnect from Socket.IO server
 export const disconnectSocket = () => {
   if (socket) {
     socket.disconnect();
@@ -34,5 +52,4 @@ export const disconnectSocket = () => {
   }
 };
 
-// Get existing socket instance
 export const getSocket = () => socket;

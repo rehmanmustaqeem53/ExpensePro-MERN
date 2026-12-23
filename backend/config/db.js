@@ -1,18 +1,43 @@
+
 import mongoose from "mongoose";
 
-const connectDB = async () => {
-  try {
-    const connection = await mongoose.connect(
-      process.env.MONGO_URI
-    );
+let cached = globalThis.mongooseConnection;
 
-    console.log(
-      `MongoDB Connected: ${connection.connection.host}`
-    );
-  } catch (error) {
-    console.error("MongoDB Connection Failed:", error.message);
-    throw error;
+if (!cached) {
+  cached = globalThis.mongooseConnection = {
+    connection: null,
+    promise: null,
+  };
+}
+
+const connectDB = async () => {
+  if (cached.connection) {
+    return cached.connection;
   }
+
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is missing from environment variables.");
+  }
+
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(process.env.MONGO_URI)
+      .then((mongooseInstance) => {
+        console.log(
+          `MongoDB Connected: ${mongooseInstance.connection.host}`
+        );
+
+        return mongooseInstance;
+      })
+      .catch((error) => {
+        cached.promise = null;
+        throw error;
+      });
+  }
+
+  cached.connection = await cached.promise;
+
+  return cached.connection;
 };
 
 export default connectDB;
