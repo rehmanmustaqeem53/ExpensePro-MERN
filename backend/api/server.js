@@ -62,7 +62,7 @@ const server = createServer(async (req, res) => {
 
 // Initialize Socket.IO
 const io = new Server(server, {
-  path: "/api/server",
+  path: "/api/server/socket.io",
   cors: {
     origin: allowedOrigin,
     credentials: true,

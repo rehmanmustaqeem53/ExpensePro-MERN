@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/socket.io/",
-      "destination": "/api/server/?socket=1"
+      "destination": "/api/server/socket.io/"
     },
     {
       "source": "/api/:path*",
