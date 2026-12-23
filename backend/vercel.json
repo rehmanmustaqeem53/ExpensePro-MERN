@@ -2,10 +2,6 @@
 {
   "rewrites": [
     {
-      "source": "/api/socket-io/socket.io/:path*",
-      "destination": "/api/socket-io"
-    },
-    {
       "source": "/api/health/:path*",
       "destination": "/api/socket-io?route=/api/health/:path*"
     },
