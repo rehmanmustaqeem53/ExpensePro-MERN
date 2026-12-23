@@ -1,17 +1,13 @@
 {
   "functions": {
-    "api/server.js": {
+    "api/socket-io.js": {
       "maxDuration": 60
     }
   },
   "rewrites": [
     {
-      "source": "/api/socket.io/",
-      "destination": "/api/server/socket.io/"
-    },
-    {
       "source": "/api/:path*",
-      "destination": "/api/server?route=/api/:path*"
+      "destination": "/api/socket-io?route=/api/:path*"
     }
   ]
 }
