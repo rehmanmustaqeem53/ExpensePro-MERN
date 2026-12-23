@@ -18,14 +18,34 @@ const server = createServer(async (req, res) => {
       `http://${req.headers.host || "localhost"}`
     );
 
-    // Restore the original API path after Vercel rewriting
-    const originalPath = requestUrl.pathname.replace(
-      /^\/api\/socket-io(?=\/|$)/,
-      ""
-    );
+    // Get the original API path from the Vercel rewrite
+    const originalPath = requestUrl.searchParams.get("route");
 
-    // Express routes are mounted under /api
-    req.url = `/api${originalPath || ""}${requestUrl.search}`;
+    if (!originalPath || !originalPath.startsWith("/api/")) {
+      res.writeHead(400, {
+        "Content-Type": "application/json",
+      });
+
+      res.end(
+        JSON.stringify({
+          success: false,
+          message: "Invalid API route.",
+        })
+      );
+
+      return;
+    }
+
+    // Remove the internal route parameter
+    requestUrl.searchParams.delete("route");
+
+    // Preserve remaining query parameters
+    const remainingQuery = requestUrl.searchParams.toString();
+
+    // Restore the original Express API path
+    req.url = `${originalPath}${
+      remainingQuery ? `?${remainingQuery}` : ""
+    }`;
 
     // Connect to MongoDB
     await connectDB();
@@ -52,7 +72,7 @@ const server = createServer(async (req, res) => {
 
 // Initialize Socket.IO
 const io = new Server(server, {
-    path: "/socket.io/",
+  path: "/socket.io/",
   cors: {
     origin: allowedOrigin,
     credentials: true,

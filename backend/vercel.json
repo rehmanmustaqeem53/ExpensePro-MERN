@@ -2,35 +2,35 @@
   "rewrites": [
     {
       "source": "/api/health/:path*",
-      "destination": "/api/socket-io/health/:path*"
+      "destination": "/api/socket-io?route=/api/health/:path*"
     },
     {
       "source": "/api/auth/:path*",
-      "destination": "/api/socket-io/auth/:path*"
+      "destination": "/api/socket-io?route=/api/auth/:path*"
     },
     {
       "source": "/api/categories/:path*",
-      "destination": "/api/socket-io/categories/:path*"
+      "destination": "/api/socket-io?route=/api/categories/:path*"
     },
     {
       "source": "/api/transactions/:path*",
-      "destination": "/api/socket-io/transactions/:path*"
+      "destination": "/api/socket-io?route=/api/transactions/:path*"
     },
     {
       "source": "/api/budgets/:path*",
-      "destination": "/api/socket-io/budgets/:path*"
+      "destination": "/api/socket-io?route=/api/budgets/:path*"
     },
     {
       "source": "/api/notifications/:path*",
-      "destination": "/api/socket-io/notifications/:path*"
+      "destination": "/api/socket-io?route=/api/notifications/:path*"
     },
     {
       "source": "/api/dashboard/:path*",
-      "destination": "/api/socket-io/dashboard/:path*"
+      "destination": "/api/socket-io?route=/api/dashboard/:path*"
     },
     {
       "source": "/api/reports/:path*",
-      "destination": "/api/socket-io/reports/:path*"
+      "destination": "/api/socket-io?route=/api/reports/:path*"
     }
   ]
 }
