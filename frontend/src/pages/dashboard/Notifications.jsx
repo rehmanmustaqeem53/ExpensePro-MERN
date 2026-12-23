@@ -15,7 +15,6 @@ import {
 } from "react-icons/fi";
 
 import api from "../../services/api";
-import { getSocket } from "../../services/socket";
 
 const notificationStyles = {
   transaction: {
@@ -98,45 +97,19 @@ const Notifications = () => {
     }
   }, []);
 
-  // Initial fetch and real-time Socket.IO listener
+  // Initial fetch and automatic polling
   useEffect(() => {
-    let isMounted = true;
-
-    const loadNotifications = async () => {
-      await fetchNotifications();
-    };
-
-    loadNotifications();
-
-    const socket = getSocket();
-
-    if (!socket) {
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    // Receive notification updates from backend
-    const handleNotificationRefresh = () => {
-      if (!isMounted) return;
-
-      console.log("Real-time notification update received");
-
+    const initialFetch = setTimeout(() => {
       fetchNotifications();
-    };
+    }, 0);
 
-    socket.on(
-      "notifications:refresh",
-      handleNotificationRefresh
-    );
+    const pollingInterval = setInterval(() => {
+      fetchNotifications();
+    }, 15000);
 
     return () => {
-      isMounted = false;
-
-      socket.off(
-        "notifications:refresh",
-        handleNotificationRefresh
-      );
+      clearTimeout(initialFetch);
+      clearInterval(pollingInterval);
     };
   }, [fetchNotifications]);
 

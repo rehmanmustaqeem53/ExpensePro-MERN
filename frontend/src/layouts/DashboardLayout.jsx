@@ -23,7 +23,6 @@ import {
 
 import useAuth from "../context/useAuth";
 import api from "../services/api";
-import { getSocket } from "../services/socket";
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -33,41 +32,13 @@ const DashboardLayout = () => {
   const navigate = useNavigate();
 
   const navigation = [
-    {
-      name: "Dashboard",
-      path: "/dashboard",
-      icon: FiGrid,
-    },
-    {
-      name: "Transactions",
-      path: "/transactions",
-      icon: FiCreditCard,
-    },
-    {
-      name: "Categories",
-      path: "/categories",
-      icon: FiLayers,
-    },
-    {
-      name: "Budgets",
-      path: "/budgets",
-      icon: FiTarget,
-    },
-    {
-      name: "Reports",
-      path: "/reports",
-      icon: FiBarChart2,
-    },
-    {
-      name: "Notifications",
-      path: "/notifications",
-      icon: FiBell,
-    },
-    {
-      name: "Settings",
-      path: "/settings",
-      icon: FiSettings,
-    },
+    { name: "Dashboard", path: "/dashboard", icon: FiGrid },
+    { name: "Transactions", path: "/transactions", icon: FiCreditCard },
+    { name: "Categories", path: "/categories", icon: FiLayers },
+    { name: "Budgets", path: "/budgets", icon: FiTarget },
+    { name: "Reports", path: "/reports", icon: FiBarChart2 },
+    { name: "Notifications", path: "/notifications", icon: FiBell },
+    { name: "Settings", path: "/settings", icon: FiSettings },
   ];
 
   // Fetch unread notification count
@@ -86,58 +57,19 @@ const DashboardLayout = () => {
     }
   }, []);
 
-  // Initial fetch and real-time Socket.IO updates
+  // Initial notification fetch and polling
   useEffect(() => {
-    let isMounted = true;
-
-    const loadUnreadCount = async () => {
-      try {
-        const response = await api.get(
-          "/notifications/unread-count"
-        );
-
-        if (isMounted) {
-          setUnreadCount(response.data.unreadCount || 0);
-        }
-      } catch (error) {
-        console.error(
-          "Unable to fetch unread notifications:",
-          error
-        );
-      }
-    };
-
-    loadUnreadCount();
-
-    const socket = getSocket();
-
-    if (!socket) {
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    // Listen for new notification updates
-    const handleNotificationRefresh = () => {
-      if (!isMounted) return;
-
-      console.log("Navbar notification count updated");
-
+    const initialFetch = setTimeout(() => {
       fetchUnreadCount();
-    };
+    }, 0);
 
-    socket.on(
-      "notifications:refresh",
-      handleNotificationRefresh
-    );
+    const pollingInterval = setInterval(() => {
+      fetchUnreadCount();
+    }, 15000);
 
     return () => {
-      isMounted = false;
-
-      socket.off(
-        "notifications:refresh",
-        handleNotificationRefresh
-      );
+      clearTimeout(initialFetch);
+      clearInterval(pollingInterval);
     };
   }, [fetchUnreadCount]);
 
@@ -171,7 +103,6 @@ const DashboardLayout = () => {
 
         {/* Logo */}
         <div className="flex h-20 items-center justify-between border-b border-gray-800 px-6">
-
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600">
               <FiDollarSign size={23} />
@@ -189,12 +120,10 @@ const DashboardLayout = () => {
           >
             <FiX size={22} />
           </button>
-
         </div>
 
         {/* Navigation */}
         <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-6">
-
           <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
             Main Menu
           </p>
@@ -228,14 +157,11 @@ const DashboardLayout = () => {
               </NavLink>
             );
           })}
-
         </nav>
 
         {/* User and Logout */}
         <div className="border-t border-gray-800 p-4">
-
           <div className="mb-4 flex items-center gap-3 rounded-lg bg-gray-800 p-3">
-
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 font-semibold">
               {user?.name?.charAt(0)?.toUpperCase() || "U"}
             </div>
@@ -249,7 +175,6 @@ const DashboardLayout = () => {
                 {user?.email || ""}
               </p>
             </div>
-
           </div>
 
           <button
@@ -259,9 +184,7 @@ const DashboardLayout = () => {
             <FiLogOut size={19} />
             Logout
           </button>
-
         </div>
-
       </aside>
 
       {/* Main Content */}
@@ -269,9 +192,7 @@ const DashboardLayout = () => {
 
         {/* Top Navbar */}
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-800 bg-gray-900/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-
           <div className="flex items-center gap-4">
-
             <button
               onClick={() => setSidebarOpen(true)}
               className="text-gray-300 hover:text-white lg:hidden"
@@ -289,7 +210,6 @@ const DashboardLayout = () => {
                 Manage your finances smarter
               </p>
             </div>
-
           </div>
 
           <div className="flex items-center gap-4">
@@ -318,18 +238,14 @@ const DashboardLayout = () => {
             <span className="hidden text-sm font-medium text-gray-300 sm:block">
               {user?.name || "User"}
             </span>
-
           </div>
-
         </header>
 
         {/* Page Content */}
         <main className="p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
-
       </div>
-
     </div>
   );
 };
